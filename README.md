@@ -289,8 +289,21 @@ Araçlar kullanıcıyı bu anahtardan tanır ve **yalnızca o kullanıcının ve
 }
 ```
 
-> 📸 _Ekran görüntüsü: MCP Inspector'da `asi_takvimi` ve `randevu_olustur` çağrıları buraya eklenecek._
+**`asi_takvimi("Pamuk")`** — "Pamuk'un bir sonraki aşısı ne zaman?" sorusunun cevabı:
 
+![asi_takvimi](docs/mcp-asi-takvimi.png)
+
+**`uygun_saatler(1, "2026-12-07")`** — o gün boş olan hekim ve saatler:
+
+![uygun_saatler](docs/mcp-uygun-saatler.png)
+
+**`randevu_olustur`** — randevu "Bekliyor" durumunda oluşur:
+
+![randevu_olustur](docs/mcp-randevu-olustur.png)
+
+Aynı saate ikinci talep — çakışma nedeni açıklanır:
+
+![çakışma](docs/mcp-cakisma.png)
 ---
 
 ## 8. Ekran Görüntüleri
