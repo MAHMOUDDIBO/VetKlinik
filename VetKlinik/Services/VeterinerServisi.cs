@@ -18,9 +18,13 @@ namespace VetKlinik.Services
         }
 
         // LINQ ile filtre: hizmetId verilirse yalnızca o hizmeti verebilen hekimler
-        public async Task<List<Veteriner>> ListeleAsync(int? hizmetId = null)
+        public Task<List<Veteriner>> ListeleAsync(int? hizmetId = null) =>
+            ListeleAsync(hizmetId, ara: null, sirala: null);
+
+        // HAFTA 11 — IQueryable ile veritabanında filtre, Include ile tek sorguda ilişkiler.
+        public async Task<List<Veteriner>> ListeleAsync(int? hizmetId, string? ara, string? sirala)
         {
-            var sorgu = _db.Veterinerler
+            IQueryable<Veteriner> sorgu = _db.Veterinerler
                 .Include(v => v.Hizmetler)
                 .Include(v => v.Musaitlikler)
                 .AsNoTracking();
@@ -28,7 +32,22 @@ namespace VetKlinik.Services
             if (hizmetId is not null)
                 sorgu = sorgu.Where(v => v.Hizmetler.Any(h => h.HizmetId == hizmetId));
 
-            return await sorgu.OrderBy(v => v.VeterinerAdSoyad).ToListAsync();
+            sorgu = sirala == "hizmet-sayisi"
+                ? sorgu.OrderByDescending(v => v.Hizmetler.Count).ThenBy(v => v.VeterinerAdSoyad)
+                : sorgu.OrderBy(v => v.VeterinerAdSoyad);
+
+            var liste = await sorgu.ToListAsync();
+
+            if (!string.IsNullOrWhiteSpace(ara))
+            {
+                var aranan = ara.Trim();
+                liste = liste
+                    .Where(v => v.VeterinerAdSoyad.Contains(aranan, StringComparison.CurrentCultureIgnoreCase)
+                             || v.UzmanAlani.Contains(aranan, StringComparison.CurrentCultureIgnoreCase))
+                    .ToList();
+            }
+
+            return liste;
         }
 
         public Task<Veteriner?> GetirAsync(int id) =>

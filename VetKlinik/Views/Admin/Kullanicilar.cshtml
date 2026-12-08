@@ -1,22 +1,22 @@
-@model List<(Kullanici Kullanici, IList<string> Roller)>
+@model List<KullaniciSatiriVM>
 
-<h1 class="h3 mb-3">Kullanıcılar</h1>
+<h1 class="h3 mb-3">Kullanıcılar <small class="text-muted fs-6">(@Model.Count)</small></h1>
 
 <table class="table table-striped align-middle">
     <thead><tr><th>Ad Soyad</th><th>E-posta</th><th>Rol</th><th>MCP anahtarı</th></tr></thead>
     <tbody>
-        @foreach (var (k, roller) in Model)
+        @foreach (var k in Model)
         {
             <tr>
                 <td>@k.AdSoyad</td>
                 <td>@k.Email</td>
                 <td>
-                    @foreach (var r in roller)
+                    @foreach (var r in k.Roller)
                     {
-                        <span class="badge @(r == Roller.Admin ? "bg-danger" : r == Roller.Veteriner ? "bg-primary" : "bg-secondary")">@r</span>
+                        <span class="badge @(r == Roller.Admin ? "bg-danger" : r == Roller.Veteriner ? "bg-primary" : "bg-secondary") me-1">@r</span>
                     }
                 </td>
-                <td>@(k.ApiAnahtariOzeti is null ? "—" : "var")</td>
+                <td>@(k.ApiAnahtariVar ? "var" : "—")</td>
             </tr>
         }
     </tbody>

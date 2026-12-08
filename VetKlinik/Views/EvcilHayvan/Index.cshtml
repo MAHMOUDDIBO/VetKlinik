@@ -1,36 +1,64 @@
-@model List<EvcilHayvan>
-@{
-    var uye = User.IsInRole(Roller.Uye);
-}
+@model EvcilHayvanListeVM
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
-    @if (uye)
+    <h1 class="h3 mb-0">@ViewData["Title"] <small class="text-muted fs-6">(@Model.ToplamHayvan)</small></h1>
+    @if (Model.UyeMi)
     {
         <a asp-action="Ekle" class="btn btn-primary">+ Evcil hayvan ekle</a>
     }
 </div>
 
-@if (Model.Count == 0)
+@* HAFTA 9 & HAFTA 11 — süzgeç (Tür), Türkçe arama ve sıralama; sayfalama aşağıda *@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <form asp-action="Index" method="get" class="d-flex flex-wrap gap-2 align-items-center">
+        <select name="tur" asp-items="@(ViewData["Turler"] as SelectList)" class="form-select form-select-sm" style="width:auto">
+            <option value="">Tüm türler</option>
+        </select>
+        <input type="text" name="ara" value="@Model.Ara" class="form-control form-control-sm" style="width:auto"
+               placeholder="@(Model.UyeMi ? "Ad veya ırk..." : "Ad, ırk veya sahip...")" />
+        <input type="hidden" name="sirala" value="@Model.Sirala" />
+        <button type="submit" class="btn btn-sm btn-outline-primary">Süz</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Tur) || !string.IsNullOrWhiteSpace(Model.Ara))
+        {
+            <a asp-action="Index" asp-route-sirala="@Model.Sirala" class="btn btn-sm btn-link">Temizle</a>
+        }
+    </form>
+
+    <div class="btn-group btn-group-sm" role="group" aria-label="Sıralama">
+        <a asp-action="Index" asp-route-tur="@Model.Tur" asp-route-ara="@Model.Ara"
+           class="btn @(Model.Sirala is null ? "btn-primary" : "btn-outline-secondary")">Ada göre</a>
+        <a asp-action="Index" asp-route-tur="@Model.Tur" asp-route-ara="@Model.Ara" asp-route-sirala="yas"
+           class="btn @(Model.Sirala == "yas" ? "btn-primary" : "btn-outline-secondary")">En genç</a>
+        <a asp-action="Index" asp-route-tur="@Model.Tur" asp-route-ara="@Model.Ara" asp-route-sirala="kilo"
+           class="btn @(Model.Sirala == "kilo" ? "btn-primary" : "btn-outline-secondary")">Kilo ↑</a>
+        <a asp-action="Index" asp-route-tur="@Model.Tur" asp-route-ara="@Model.Ara" asp-route-sirala="kilo-azalan"
+           class="btn @(Model.Sirala == "kilo-azalan" ? "btn-primary" : "btn-outline-secondary")">Kilo ↓</a>
+    </div>
+</div>
+
+@if (Model.Hayvanlar.Count == 0)
 {
     <div class="text-center py-5 text-muted">
         <div style="font-size:3rem">🐾</div>
-        <p>Henüz kayıtlı evcil hayvan yok.</p>
+        <p>@(string.IsNullOrWhiteSpace(Model.Tur) && string.IsNullOrWhiteSpace(Model.Ara)
+            ? "Henüz kayıtlı evcil hayvan yok."
+            : "Arama kriterine uygun evcil hayvan bulunamadı.")</p>
     </div>
 }
 else
 {
+    <p class="small text-muted mb-2">@Model.ToplamHayvan kayıt · sayfa @Model.Sayfa / @Model.ToplamSayfa</p>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
             <thead class="table-light">
                 <tr>
                     <th>Adı</th><th>Tür / Irk</th><th>Yaş</th><th class="text-end">Kilo</th>
-                    @if (!uye) { <th>Sahibi</th> }
+                    @if (!Model.UyeMi) { <th>Sahibi</th> }
                     <th></th>
                 </tr>
             </thead>
             <tbody>
-                @foreach (var h in Model)
+                @foreach (var h in Model.Hayvanlar)
                 {
                     var yas = DateTime.Today.Year - h.DogumTarihi.Year - (DateTime.Today.DayOfYear < h.DogumTarihi.DayOfYear ? 1 : 0);
                     <tr>
@@ -38,9 +66,9 @@ else
                         <td>@h.Tur <span class="text-muted">@h.Irk</span></td>
                         <td>@(yas < 1 ? "1 yaşından küçük" : yas + " yaş")</td>
                         <td class="text-end">@h.Kilo.ToString("0.##") kg</td>
-                        @if (!uye) { <td>@h.Sahip.AdSoyad</td> }
+                        @if (!Model.UyeMi) { <td>@h.Sahip.AdSoyad</td> }
                         <td class="text-end text-nowrap">
-                            @if (uye)
+                            @if (Model.UyeMi)
                             {
                                 <a asp-controller="Randevu" asp-action="Al" asp-route-hayvanId="@h.EvcilHayvanId" class="btn btn-sm btn-primary">Randevu al</a>
                             }
@@ -51,4 +79,19 @@ else
             </tbody>
         </table>
     </div>
+}
+
+@if (Model.ToplamSayfa > 1)
+{
+    <nav aria-label="Sayfalar">
+        <ul class="pagination pagination-sm">
+            @for (var i = 1; i <= Model.ToplamSayfa; i++)
+            {
+                <li class="page-item @(i == Model.Sayfa ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-tur="@Model.Tur"
+                       asp-route-ara="@Model.Ara" asp-route-sirala="@Model.Sirala" asp-route-sayfa="@i">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
 }

@@ -16,6 +16,42 @@ namespace VetKlinik.Services
         public Task<List<Hizmet>> ListeleAsync() =>
             _db.Hizmetler.AsNoTracking().OrderBy(h => h.HizmetAdi).ToListAsync();
 
+        // HAFTA 11 — navigation üzerinden Count (alt sorgu) veritabanında hesaplanır.
+        // SQLite decimal sıralamayı desteklemediği için ücret sıralamasında (double) dönüşümü kullanılır.
+        public async Task<List<HizmetOzeti>> ListeleOzetAsync(string? ara = null, string? sirala = null)
+        {
+            IQueryable<Hizmet> sorgu = _db.Hizmetler.AsNoTracking();
+
+            sorgu = sirala switch
+            {
+                "ucret"        => sorgu.OrderBy(h => (double)h.Ucret).ThenBy(h => h.HizmetAdi),
+                "ucret-azalan" => sorgu.OrderByDescending(h => (double)h.Ucret).ThenBy(h => h.HizmetAdi),
+                "sure"         => sorgu.OrderBy(h => h.SureDakika).ThenBy(h => h.HizmetAdi),
+                _              => sorgu.OrderBy(h => h.HizmetAdi)
+            };
+
+            var liste = await sorgu
+                .Select(h => new HizmetOzeti(
+                    h.HizmetId,
+                    h.HizmetAdi,
+                    h.SureDakika,
+                    h.Ucret,
+                    h.Veterinerler.Count,
+                    _db.Randevular.Count(r => r.HizmetId == h.HizmetId)))
+                .ToListAsync();
+
+            // Türkçe büyük/küçük harf (İ/ı) karşılaştırmasını SQLite bilmez (Hafta 11, Klasik Tuzak).
+            if (!string.IsNullOrWhiteSpace(ara))
+            {
+                var aranan = ara.Trim();
+                liste = liste
+                    .Where(h => h.HizmetAdi.Contains(aranan, StringComparison.CurrentCultureIgnoreCase))
+                    .ToList();
+            }
+
+            return liste;
+        }
+
         public Task<Hizmet?> GetirAsync(int id) =>
             _db.Hizmetler.Include(h => h.Veterinerler).AsNoTracking()
                 .FirstOrDefaultAsync(h => h.HizmetId == id);

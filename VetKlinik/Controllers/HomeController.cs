@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using VetKlinik.Models;
 using VetKlinik.Services;
+using VetKlinik.ViewModels;
 
 namespace VetKlinik.Controllers
 {
@@ -19,8 +20,12 @@ namespace VetKlinik.Controllers
         public async Task<IActionResult> Index()
         {
             ViewData["Title"] = "Ana Sayfa";
-            ViewData["Veterinerler"] = await _veterinerler.ListeleAsync();
-            return View(await _hizmetler.ListeleAsync());
+            var vm = new AnaSayfaVM
+            {
+                Hizmetler = await _hizmetler.ListeleAsync(),
+                Veterinerler = await _veterinerler.ListeleAsync()
+            };
+            return View(vm);
         }
 
         public IActionResult Privacy()

@@ -1,7 +1,4 @@
-@model List<Hizmet>
-@{
-    var hekimler = (List<Veteriner>)ViewData["Veterinerler"]!;
-}
+@model AnaSayfaVM
 
 <section class="hero mb-5">
     <div class="row align-items-center">
@@ -26,22 +23,24 @@
 
 <h2 class="h4 mb-3">Hizmetlerimiz</h2>
 <div class="row g-3 mb-5">
-    @foreach (var h in Model)
+    @foreach (var h in Model.Hizmetler)
     {
         <div class="col-sm-6 col-lg-4">
-            <div class="card kart-hizmet h-100 shadow-sm">
-                <div class="card-body">
-                    <h3 class="h5 card-title">@h.HizmetAdi</h3>
-                    <p class="card-text text-muted mb-0">⏱ @h.SureDakika dakika · <strong>@h.Ucret.ToString("N2") ₺</strong></p>
+            <a asp-controller="Hizmet" asp-action="Detay" asp-route-id="@h.HizmetId" class="text-decoration-none text-reset">
+                <div class="card kart-hizmet h-100 shadow-sm">
+                    <div class="card-body">
+                        <h3 class="h5 card-title">@h.HizmetAdi</h3>
+                        <p class="card-text text-muted mb-0">⏱ @h.SureDakika dakika · <strong><fiyat deger="@h.Ucret" /></strong></p>
+                    </div>
                 </div>
-            </div>
+            </a>
         </div>
     }
 </div>
 
 <h2 class="h4 mb-3">Hekimlerimiz</h2>
 <div class="row g-3">
-    @foreach (var v in hekimler)
+    @foreach (var v in Model.Veterinerler)
     {
         <div class="col-sm-6 col-lg-4">
             <a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@v.VeterinerId" class="text-decoration-none text-reset">

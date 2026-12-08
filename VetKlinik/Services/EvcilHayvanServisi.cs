@@ -29,6 +29,64 @@ namespace VetKlinik.Services
             Gorunur(k).Include(h => h.Sahip).AsNoTracking()
                 .OrderBy(h => h.EvcilHayvanAdi).ToListAsync();
 
+        // HAFTA 11 — Select + Distinct + OrderBy veritabanında çalışır (Hafta 9 & 11 ders notu).
+        public Task<List<string>> TurleriListeleAsync(AktifKullanici k) =>
+            Gorunur(k).AsNoTracking()
+                .Select(h => h.Tur)
+                .Distinct()
+                .OrderBy(t => t)
+                .ToListAsync();
+
+        // HAFTA 11 — sorgu IQueryable olarak veritabanında kurulur; arama yoksa Skip/Take SQL'e gider.
+        // Arama varsa Türkçe büyük/küçük harf kuralı için CurrentCultureIgnoreCase ile süzülür.
+        public async Task<SayfaliSonuc<EvcilHayvan>> SayfalaAsync(AktifKullanici k, string? tur, string? ara,
+            string? sirala, int sayfa, int sayfaBoyu = 8)
+        {
+            IQueryable<EvcilHayvan> sorgu = Gorunur(k)
+                .Include(h => h.Sahip)
+                .AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(tur))
+                sorgu = sorgu.Where(h => h.Tur == tur);
+
+            sorgu = sirala switch
+            {
+                "yas"         => sorgu.OrderByDescending(h => h.DogumTarihi).ThenBy(h => h.EvcilHayvanAdi),
+                "kilo"        => sorgu.OrderBy(h => (double)h.Kilo).ThenBy(h => h.EvcilHayvanAdi),
+                "kilo-azalan" => sorgu.OrderByDescending(h => (double)h.Kilo).ThenBy(h => h.EvcilHayvanAdi),
+                _             => sorgu.OrderBy(h => h.EvcilHayvanAdi)
+            };
+
+            if (string.IsNullOrWhiteSpace(ara))
+            {
+                var toplam = await sorgu.CountAsync();
+                var toplamSayfa = Math.Max(1, (int)Math.Ceiling(toplam / (double)sayfaBoyu));
+                var gecerliSayfa = Math.Clamp(sayfa, 1, toplamSayfa);
+                var kayitlar = await sorgu
+                    .Skip((gecerliSayfa - 1) * sayfaBoyu)
+                    .Take(sayfaBoyu)
+                    .ToListAsync();
+                return new SayfaliSonuc<EvcilHayvan>(kayitlar, toplam, gecerliSayfa, toplamSayfa);
+            }
+
+            var aranan = ara.Trim();
+            var suzulmus = (await sorgu.ToListAsync())
+                .Where(h => h.EvcilHayvanAdi.Contains(aranan, StringComparison.CurrentCultureIgnoreCase)
+                         || h.Irk.Contains(aranan, StringComparison.CurrentCultureIgnoreCase)
+                         || h.Sahip.AdSoyad.Contains(aranan, StringComparison.CurrentCultureIgnoreCase))
+                .ToList();
+
+            var toplamAra = suzulmus.Count;
+            var toplamSayfaAra = Math.Max(1, (int)Math.Ceiling(toplamAra / (double)sayfaBoyu));
+            var gecerliSayfaAra = Math.Clamp(sayfa, 1, toplamSayfaAra);
+            var sayfaKayitlari = suzulmus
+                .Skip((gecerliSayfaAra - 1) * sayfaBoyu)
+                .Take(sayfaBoyu)
+                .ToList();
+
+            return new SayfaliSonuc<EvcilHayvan>(sayfaKayitlari, toplamAra, gecerliSayfaAra, toplamSayfaAra);
+        }
+
         public Task<EvcilHayvan?> GetirAsync(int id, AktifKullanici k) =>
             Gorunur(k)
                 .Include(h => h.Sahip)

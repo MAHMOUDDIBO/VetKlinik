@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using VetKlinik.Guvenlik;
 using VetKlinik.Models;
 using VetKlinik.Services;
@@ -21,20 +22,50 @@ namespace VetKlinik.Controllers
 
         private AktifKullanici K => User.AktifKullaniciAl();
 
-        public async Task<IActionResult> Index()
+        // GET /EvcilHayvan?tur=Kedi&ara=pamuk&sirala=yas&sayfa=1
+        public async Task<IActionResult> Index(string? tur, string? ara, string? sirala, int sayfa = 1)
         {
-            ViewData["Title"] = User.IsInRole(Roller.Uye) ? "Evcil Hayvanlarım" : "Hastalar";
-            return View(await _servis.ListeleAsync(K));
+            var uyeMi = User.IsInRole(Roller.Uye);
+            ViewData["Title"] = uyeMi ? "Evcil Hayvanlarım" : "Hastalar";
+
+            var turler = await _servis.TurleriListeleAsync(K);
+            ViewData["Turler"] = new SelectList(turler, tur);
+
+            var sonuc = await _servis.SayfalaAsync(K, tur, ara, sirala, sayfa);
+            return View(new EvcilHayvanListeVM
+            {
+                Hayvanlar = sonuc.Kayitlar,
+                Turler = turler,
+                Tur = tur,
+                Ara = ara,
+                Sirala = sirala,
+                Sayfa = sonuc.Sayfa,
+                ToplamSayfa = sonuc.ToplamSayfa,
+                ToplamHayvan = sonuc.ToplamKayit,
+                UyeMi = uyeMi
+            });
         }
 
+        // HAFTA 11 — veri ve sıralama controller'da hazırlanır; view yalnızca gösterir.
         public async Task<IActionResult> Detay(int id)
         {
             var hayvan = await _servis.GetirAsync(id, K);
             if (hayvan is null) return NotFound();
 
             ViewData["Title"] = hayvan.EvcilHayvanAdi;
-            ViewData["Duzenleyebilir"] = _servis.DuzenleyebilirMi(hayvan, K);
-            return View(hayvan);
+            var bugun = DateTime.Today;
+            return View(new EvcilHayvanDetayVM
+            {
+                Hayvan = hayvan,
+                Asilar = hayvan.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih).ToList(),
+                YaklasanAsilar = hayvan.AsiKayitlari
+                    .Where(a => a.SonrakiDozTarihi?.Date >= bugun)
+                    .OrderBy(a => a.SonrakiDozTarihi)
+                    .ToList(),
+                Randevular = hayvan.Randevular.OrderByDescending(r => r.Baslangic).ToList(),
+                Duzenleyebilir = _servis.DuzenleyebilirMi(hayvan, K),
+                PersonelMi = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner)
+            });
         }
 
         [HttpGet]

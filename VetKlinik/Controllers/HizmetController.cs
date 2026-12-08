@@ -18,11 +18,28 @@ namespace VetKlinik.Controllers
             _servis = servis;
         }
 
+        // GET /Hizmet?ara=asi&sirala=ucret
         [AllowAnonymous]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? ara, string? sirala)
         {
             ViewData["Title"] = "Hizmetler";
-            return View(await _servis.ListeleAsync());
+            var satirlar = await _servis.ListeleOzetAsync(ara, sirala);
+            var vm = new HizmetListeVM
+            {
+                Ara = ara,
+                Sirala = sirala,
+                ToplamHizmet = satirlar.Count,
+                Hizmetler = satirlar.Select(s => new HizmetSatiriVM
+                {
+                    HizmetId = s.HizmetId,
+                    HizmetAdi = s.HizmetAdi,
+                    SureDakika = s.SureDakika,
+                    Ucret = s.Ucret,
+                    VeterinerSayisi = s.VeterinerSayisi,
+                    RandevuSayisi = s.RandevuSayisi
+                }).ToList()
+            };
+            return View(vm);
         }
 
         [AllowAnonymous]

@@ -1,8 +1,27 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using VetKlinik.Models;
 
 namespace VetKlinik.ViewModels
 {
+    public class RandevuListeVM
+    {
+        public List<Randevu> Randevular { get; set; } = [];
+        public RandevuDurumu? Durum { get; set; }
+        public string? Sirala { get; set; }
+        public int Sayfa { get; set; } = 1;
+        public int ToplamSayfa { get; set; } = 1;
+        public int ToplamRandevu { get; set; }
+    }
+
+    public class RandevuDetayVM
+    {
+        public Randevu Randevu { get; set; } = default!;
+        public bool Yonetebilir { get; set; }
+        public bool Sahibi { get; set; }
+    }
+
     // Randevu alma / düzenleme formu.
     // Secim = "hekimId|SS:dd" — kullanıcı uygun saatler listesinden birine tıklar (API'den gelir).
     public class RandevuFormVM : IValidatableObject
@@ -52,6 +71,9 @@ namespace VetKlinik.ViewModels
         [DataType(DataType.MultilineText)]
         [Display(Name = "Muayene notu")]
         public string MuayeneNotu { get; set; } = "";
+
+        [BindNever]
+        public Randevu? Randevu { get; set; }
     }
 
     // Hafta 7 — Session: kullanıcının son seçimleri (form bir sonraki açılışta hazır gelsin)

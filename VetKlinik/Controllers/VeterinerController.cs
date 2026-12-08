@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using VetKlinik.Guvenlik;
 using VetKlinik.Models;
 using VetKlinik.Services;
@@ -19,11 +20,23 @@ namespace VetKlinik.Controllers
             _hizmetler = hizmetler;
         }
 
+        // GET /Veteriner?hizmetId=1&ara=ayse&sirala=hizmet-sayisi
         [AllowAnonymous]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int? hizmetId, string? ara, string? sirala)
         {
             ViewData["Title"] = "Veteriner Hekimler";
-            return View(await _servis.ListeleAsync());
+            var tumHizmetler = await _hizmetler.ListeleAsync();
+            ViewData["HizmetSecenekleri"] = new SelectList(tumHizmetler, "HizmetId", "HizmetAdi", hizmetId);
+
+            var hekimler = await _servis.ListeleAsync(hizmetId, ara, sirala);
+            return View(new VeterinerListeVM
+            {
+                Veterinerler = hekimler,
+                HizmetId = hizmetId,
+                Ara = ara,
+                Sirala = sirala,
+                ToplamHekim = hekimler.Count
+            });
         }
 
         [AllowAnonymous]

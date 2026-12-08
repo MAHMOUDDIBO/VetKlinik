@@ -1,19 +1,43 @@
-@model List<Hizmet>
+@model HizmetListeVM
 @{
     var admin = User.IsInRole(Roller.Admin);
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Hizmetler</h1>
+    <h1 class="h3 mb-0">Hizmetler <small class="text-muted fs-6">(@Model.ToplamHizmet)</small></h1>
     @if (admin)
     {
         <a asp-action="Ekle" class="btn btn-primary">+ Yeni hizmet</a>
     }
 </div>
 
-@if (Model.Count == 0)
+@* HAFTA 9 — GET ile arama ve sıralama: seçim adres çubuğunda görünür ve F5 güvenlidir *@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <form asp-action="Index" method="get" class="d-flex gap-2">
+        <input type="text" name="ara" value="@Model.Ara" class="form-control form-control-sm" placeholder="Hizmet ara..." />
+        <input type="hidden" name="sirala" value="@Model.Sirala" />
+        <button type="submit" class="btn btn-sm btn-outline-primary">Ara</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Ara))
+        {
+            <a asp-action="Index" asp-route-sirala="@Model.Sirala" class="btn btn-sm btn-link">Temizle</a>
+        }
+    </form>
+
+    <div class="btn-group btn-group-sm" role="group" aria-label="Sıralama">
+        <a asp-action="Index" asp-route-ara="@Model.Ara"
+           class="btn @(Model.Sirala is null ? "btn-primary" : "btn-outline-secondary")">Ada göre</a>
+        <a asp-action="Index" asp-route-ara="@Model.Ara" asp-route-sirala="ucret"
+           class="btn @(Model.Sirala == "ucret" ? "btn-primary" : "btn-outline-secondary")">Ücret ↑</a>
+        <a asp-action="Index" asp-route-ara="@Model.Ara" asp-route-sirala="ucret-azalan"
+           class="btn @(Model.Sirala == "ucret-azalan" ? "btn-primary" : "btn-outline-secondary")">Ücret ↓</a>
+        <a asp-action="Index" asp-route-ara="@Model.Ara" asp-route-sirala="sure"
+           class="btn @(Model.Sirala == "sure" ? "btn-primary" : "btn-outline-secondary")">Süre ↑</a>
+    </div>
+</div>
+
+@if (Model.Hizmetler.Count == 0)
 {
-    <p class="text-muted">Henüz hizmet tanımlanmadı.</p>
+    <p class="text-muted">Eşleşen hizmet bulunamadı.</p>
 }
 else
 {
@@ -23,18 +47,21 @@ else
                 <th>Hizmet</th>
                 <th class="text-end">Süre</th>
                 <th class="text-end">Ücret</th>
-                @if (admin) { <th></th> }
+                <th class="text-end">Hekim</th>
+                @if (admin) { <th class="text-end">Randevu</th> <th></th> }
             </tr>
         </thead>
         <tbody>
-            @foreach (var h in Model)
+            @foreach (var h in Model.Hizmetler)
             {
                 <tr>
                     <td><a asp-action="Detay" asp-route-id="@h.HizmetId">@h.HizmetAdi</a></td>
                     <td class="text-end">@h.SureDakika dk</td>
-                    <td class="text-end">@h.Ucret.ToString("N2") ₺</td>
+                    <td class="text-end"><fiyat deger="@h.Ucret" /></td>
+                    <td class="text-end"><a asp-controller="Veteriner" asp-action="Index" asp-route-hizmetId="@h.HizmetId" class="badge bg-light text-dark border text-decoration-none">@h.VeterinerSayisi</a></td>
                     @if (admin)
                     {
+                        <td class="text-end">@h.RandevuSayisi</td>
                         <td class="text-end text-nowrap">
                             <a asp-action="Duzenle" asp-route-id="@h.HizmetId" class="btn btn-sm btn-outline-secondary">Düzenle</a>
                             <a asp-action="Sil" asp-route-id="@h.HizmetId" class="btn btn-sm btn-outline-danger">Sil</a>

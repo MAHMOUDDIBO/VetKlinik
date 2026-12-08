@@ -26,7 +26,7 @@ Tek klinik üzerinde çalışır; kliniğin çalışma saatleri, hekimlerin müs
 
 | Katman | Teknoloji |
 |---|---|
-| Web | ASP.NET Core MVC (.NET 10), Razor, Tag Helper'lar |
+| Web | ASP.NET Core MVC (.NET 10), Razor, Tag Helper'lar (hazır + özel `<fiyat>`), View Component |
 | Veri | Entity Framework Core 10 (Code First, Migration), SQLite, LINQ |
 | Kimlik | ASP.NET Core Identity (3 rol), çerez + kişisel erişim anahtarı (Bearer) |
 | Yapay zekâ | ModelContextProtocol.AspNetCore (MCP C# SDK) |
@@ -65,7 +65,9 @@ MCP istemcisi ─┘                    │
 | `Data` | `UygulamaDbContext` (Fluent API ilişkileri), `VeriTohumlayici` (roller, admin, örnek veri) |
 | `Services` | İş kuralları — MVC, API ve MCP'nin ortak katmanı |
 | `Guvenlik` | Roller, `AktifKullanici`, claim fabrikası, Bearer anahtar doğrulayıcı |
-| `ViewModels` | Form modelleri ve doğrulama kuralları |
+| `ViewModels` | Form modelleri, liste/detay/panel modelleri (view LINQ çalıştırmaz, yalnızca gösterir) |
+| `TagHelpers` | `FiyatTagHelper` (`<fiyat deger="…" />` → `500,00 ₺`), `ConditionTagHelper` |
+| `ViewComponents` | `BekleyenRandevuRozeti` — menüdeki onay bekleyen randevu sayısını kendisi getirir |
 | `Dtos` | API'nin döndürdüğü veri sözleşmeleri |
 | `Controllers` / `Controllers/Api` | MVC ve REST API uçları |
 | `Mcp` | MCP araçları (`KlinikAraclari`) |
@@ -188,7 +190,42 @@ Durum akışı: `Bekliyor → Onaylandı → Tamamlandı (muayene notu)` · `Bek
 
 ---
 
-## 6. REST API
+## 6. LINQ ve Veritabanı Sorguları (Hafta 9–11)
+
+Veri Hafta 10'dan itibaren SQLite'ta durur; bellek içi `KlinikDeposu` listesi kaldırıldı.
+Sorgular `IQueryable` olarak kurulur; `Where`, `OrderBy`, `Skip`, `Take` tek bir SQL cümlesine eklenir ve veri
+yalnızca sondaki `ToListAsync()` / `CountAsync()` çağrısında gelir. Tüm veritabanı çağrıları **async**'tir.
+
+| Sayfa | Süzgeç / arama | Sıralama | Sayfalama |
+|---|---|---|---|
+| `/Hizmet` | `?ara=` (Türkçe harf duyarsız) | ad · ücret ↑↓ · süre | — |
+| `/Veteriner` | `?hizmetId=` (o hizmeti verebilenler), `?ara=` | ad · hizmet sayısı | — |
+| `/EvcilHayvan` | `?tur=` (Distinct ile türler), `?ara=` (ad, ırk, sahip) | ad · yaş · kilo ↑↓ | 8 kayıt |
+| `/Randevu` | `?durum=` | tarih ↑↓ | 10 kayıt |
+
+Formlar `GET` ile gider: seçim adres çubuğunda görünür, paylaşılabilir ve F5 güvenlidir.
+
+**Uygulanan teknikler**
+
+- **Include / ThenInclude:** ilişkili veriler (hekim → hizmetler, randevu → hayvan → sahip) tek sorguda, `JOIN` ile gelir.
+- **Navigation üzerinden Count:** hizmet listesindeki hekim ve randevu sayıları `h.Veterinerler.Count` ile
+  alt sorguya çevrilir; ilişkili satırlar belleğe gelmez.
+- **GroupBy:** yönetim panelinde hasta tür dağılımı, hizmet ve hekim bazında randevu/ciro raporu.
+- **Toplama metotları:** `CountAsync`, `AnyAsync`, ortalama / en düşük / en yüksek ücret.
+- **N+1 düzeltmesi:** kullanıcılar sayfası eskiden döngünün içinde her kullanıcı için `GetRolesAsync` çağırıyordu
+  (1 + N sorgu). Artık kullanıcılar ve rol eşleşmeleri **iki** toplu sorguda alınır, birleştirme bellekte yapılır.
+- **AsNoTracking:** yalnızca okunan listelerde change tracking kapalıdır.
+
+**Bilinçli olarak bellekte yapılanlar (SQLite sınırları)**
+
+- *Türkçe arama:* SQLite `İ/ı` büyük-küçük harf kuralını bilmez; `CurrentCultureIgnoreCase` ise SQL'e çevrilemez.
+  Arama yapılan sayfalarda süzme C#'ta yapılır.
+- *decimal:* SQLite'ın decimal türü yoktur (TEXT olarak saklanır). Ücrete göre sıralama `(double)` dönüşümüyle
+  veritabanında, decimal toplam/ortalama ise yalnızca ilgili sütun (`Select`) çekildikten sonra bellekte hesaplanır.
+
+---
+
+## 7. REST API
 
 Tüm uçlar **DTO** döndürür (entity değil) ve doğru HTTP durum kodlarını kullanır.
 Kimlik gerektiren uçlar tarayıcı çerezini **veya** `Authorization: Bearer <anahtar>` başlığını kabul eder.
@@ -248,7 +285,7 @@ HTTP/1.1 400 Bad Request
 
 ---
 
-## 7. Yapay Zekâ Entegrasyonu — MCP Sunucusu
+## 8. Yapay Zekâ Entegrasyonu — MCP Sunucusu
 
 Uygulama, `/mcp` adresinde **Streamable HTTP** üzerinden çalışan bir MCP sunucusu içerir
 (`ModelContextProtocol.AspNetCore`). Araçlar, MVC ve REST API ile **aynı servisleri** çağırır; iş kuralı tekrar yazılmaz.
@@ -304,15 +341,16 @@ Araçlar kullanıcıyı bu anahtardan tanır ve **yalnızca o kullanıcının ve
 Aynı saate ikinci talep — çakışma nedeni açıklanır:
 
 ![çakışma](docs/mcp-cakisma.png)
+
 ---
 
-## 8. Ekran Görüntüleri
+## 9. Ekran Görüntüleri
 
 > 📸 _Ana sayfa · Randevu Al (uygun saatler) · Hayvan detayı (aşı takvimi) · Hekim onay ekranı · Yönetim paneli ve rapor_
 
 ---
 
-## 9. Kurulum
+## 10. Kurulum
 
 Gereksinim: Visual Studio 2026 (veya .NET 10 SDK).
 

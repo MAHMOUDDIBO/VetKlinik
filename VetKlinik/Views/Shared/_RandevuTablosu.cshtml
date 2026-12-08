@@ -31,7 +31,7 @@ else
                         @if (sahipGoster) { <td>@r.EvcilHayvan.Sahip.AdSoyad</td> }
                         <td>@r.Hizmet.HizmetAdi</td>
                         <td>@r.Veteriner.VeterinerAdSoyad</td>
-                        <td class="text-end text-nowrap">@r.Ucret.ToString("N2") ₺</td>
+                        <td class="text-end text-nowrap"><fiyat deger="@r.Ucret" /></td>
                         <td><partial name="_DurumRozeti" model="r.Durum" /></td>
                         <td class="text-end"><a asp-controller="Randevu" asp-action="Detay" asp-route-id="@r.RandevuId" class="btn btn-sm btn-outline-secondary">Detay</a></td>
                     </tr>

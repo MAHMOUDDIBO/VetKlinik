@@ -1,6 +1,5 @@
-@model List<Randevu>
+@model RandevuListeVM
 @{
-    var secili = ViewData["Durum"] as RandevuDurumu?;
     var filtreler = new (RandevuDurumu? Durum, string Ad)[]
     {
         (null, "Tümü"), (RandevuDurumu.Bekliyor, "Bekliyor"), (RandevuDurumu.Onaylandi, "Onaylandı"),
@@ -9,20 +8,50 @@
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    <h1 class="h3 mb-0">@ViewData["Title"] <small class="text-muted fs-6">(@Model.ToplamRandevu)</small></h1>
     @if (User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin))
     {
         <a asp-action="Al" class="btn btn-primary">+ Randevu al</a>
     }
 </div>
 
-<ul class="nav nav-pills mb-3">
-    @foreach (var f in filtreler)
-    {
-        <li class="nav-item">
-            <a class="nav-link @(f.Durum == secili ? "active" : "")" asp-action="Index" asp-route-durum="@f.Durum">@f.Ad</a>
-        </li>
-    }
-</ul>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <ul class="nav nav-pills">
+        @foreach (var f in filtreler)
+        {
+            <li class="nav-item">
+                <a class="nav-link @(f.Durum == Model.Durum ? "active" : "")"
+                   asp-action="Index" asp-route-durum="@f.Durum" asp-route-sirala="@Model.Sirala">@f.Ad</a>
+            </li>
+        }
+    </ul>
 
-<partial name="_RandevuTablosu" model="Model" />
+    <div class="btn-group btn-group-sm" role="group" aria-label="Sıralama">
+        <a asp-action="Index" asp-route-durum="@Model.Durum"
+           class="btn @(Model.Sirala != "tarih-artan" ? "btn-primary" : "btn-outline-secondary")">En yeni ↓</a>
+        <a asp-action="Index" asp-route-durum="@Model.Durum" asp-route-sirala="tarih-artan"
+           class="btn @(Model.Sirala == "tarih-artan" ? "btn-primary" : "btn-outline-secondary")">En eski ↑</a>
+    </div>
+</div>
+
+@if (Model.ToplamRandevu > 0)
+{
+    <p class="small text-muted mb-2">@Model.ToplamRandevu randevu · sayfa @Model.Sayfa / @Model.ToplamSayfa</p>
+}
+
+<partial name="_RandevuTablosu" model="Model.Randevular" />
+
+@if (Model.ToplamSayfa > 1)
+{
+    <nav aria-label="Sayfalar">
+        <ul class="pagination pagination-sm">
+            @for (var i = 1; i <= Model.ToplamSayfa; i++)
+            {
+                <li class="page-item @(i == Model.Sayfa ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-durum="@Model.Durum"
+                       asp-route-sirala="@Model.Sirala" asp-route-sayfa="@i">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

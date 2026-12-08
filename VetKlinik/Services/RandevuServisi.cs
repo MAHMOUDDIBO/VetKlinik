@@ -175,6 +175,29 @@ namespace VetKlinik.Services
             return await sorgu.OrderByDescending(r => r.Baslangic).ToListAsync();
         }
 
+        // HAFTA 11 — IQueryable ile durum süzgeci, sıralama ve Skip/Take sayfalaması veritabanında.
+        public async Task<SayfaliSonuc<Randevu>> SayfalaAsync(AktifKullanici k, RandevuDurumu? durum,
+            string? sirala, int sayfa, int sayfaBoyu = 10)
+        {
+            var sorgu = Gorunur(k).AsNoTracking();
+            if (durum is not null)
+                sorgu = sorgu.Where(r => r.Durum == durum);
+
+            sorgu = sirala == "tarih-artan"
+                ? sorgu.OrderBy(r => r.Baslangic)
+                : sorgu.OrderByDescending(r => r.Baslangic);
+
+            var toplam = await sorgu.CountAsync();
+            var toplamSayfa = Math.Max(1, (int)Math.Ceiling(toplam / (double)sayfaBoyu));
+            var gecerliSayfa = Math.Clamp(sayfa, 1, toplamSayfa);
+            var kayitlar = await sorgu
+                .Skip((gecerliSayfa - 1) * sayfaBoyu)
+                .Take(sayfaBoyu)
+                .ToListAsync();
+
+            return new SayfaliSonuc<Randevu>(kayitlar, toplam, gecerliSayfa, toplamSayfa);
+        }
+
         public Task<Randevu?> GetirAsync(int id, AktifKullanici k) =>
             Gorunur(k).AsNoTracking().FirstOrDefaultAsync(r => r.RandevuId == id);
 

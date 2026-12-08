@@ -8,6 +8,8 @@ namespace VetKlinik.Services
     public interface IEvcilHayvanServisi
     {
         Task<List<EvcilHayvan>> ListeleAsync(AktifKullanici k);
+        Task<SayfaliSonuc<EvcilHayvan>> SayfalaAsync(AktifKullanici k, string? tur, string? ara, string? sirala, int sayfa, int sayfaBoyu = 8);
+        Task<List<string>> TurleriListeleAsync(AktifKullanici k);
         Task<EvcilHayvan?> GetirAsync(int id, AktifKullanici k);
         Task<List<EvcilHayvan>> AdIleBulAsync(string ad, AktifKullanici k);
         Task EkleAsync(EvcilHayvan hayvan, AktifKullanici k);

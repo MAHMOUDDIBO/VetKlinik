@@ -29,16 +29,17 @@
                         }
                         @if (User.IsInRole(Roller.Veteriner))
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Randevu" asp-action="Index" asp-route-durum="Bekliyor">Onay bekleyenler</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Randevu" asp-action="Index" asp-route-durum="Bekliyor">Onay bekleyenler <vc:bekleyen-randevu-rozeti /></a></li>
                             <li class="nav-item"><a class="nav-link" asp-controller="Randevu" asp-action="Index">Randevularım</a></li>
                             <li class="nav-item"><a class="nav-link" asp-controller="EvcilHayvan" asp-action="Index">Hastalar</a></li>
                         }
                         @if (User.IsInRole(Roller.Admin))
                         {
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Yönetim</a>
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Yönetim <vc:bekleyen-randevu-rozeti /></a>
                                 <ul class="dropdown-menu">
                                     <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index">Panel ve rapor</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Randevu" asp-action="Index" asp-route-durum="Bekliyor">Onay bekleyenler <vc:bekleyen-randevu-rozeti /></a></li>
                                     <li><a class="dropdown-item" asp-controller="Randevu" asp-action="Index">Tüm randevular</a></li>
                                     <li><a class="dropdown-item" asp-controller="EvcilHayvan" asp-action="Index">Tüm hastalar</a></li>
                                     <li><hr class="dropdown-divider" /></li>

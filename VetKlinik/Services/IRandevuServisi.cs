@@ -15,6 +15,7 @@ namespace VetKlinik.Services
         Task<string?> CakismaNedeniAsync(int veterinerId, int hizmetId, DateTime baslangic, int? evcilHayvanId, int? haricRandevuId = null);
 
         Task<List<Randevu>> ListeleAsync(AktifKullanici k, RandevuDurumu? durum = null);
+        Task<SayfaliSonuc<Randevu>> SayfalaAsync(AktifKullanici k, RandevuDurumu? durum, string? sirala, int sayfa, int sayfaBoyu = 10);
         Task<Randevu?> GetirAsync(int id, AktifKullanici k);
 
         Task<IslemSonucu<Randevu>> OlusturAsync(RandevuTalebi talep, AktifKullanici k);

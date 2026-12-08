@@ -28,12 +28,20 @@ namespace VetKlinik.Controllers
 
         private AktifKullanici K => User.AktifKullaniciAl();
 
-        // GET /Randevu?durum=Bekliyor
-        public async Task<IActionResult> Index(RandevuDurumu? durum)
+        // GET /Randevu?durum=Bekliyor&sirala=tarih-artan&sayfa=1
+        public async Task<IActionResult> Index(RandevuDurumu? durum, string? sirala, int sayfa = 1)
         {
             ViewData["Title"] = User.IsInRole(Roller.Uye) ? "Randevularım" : "Randevular";
-            ViewData["Durum"] = durum;
-            return View(await _servis.ListeleAsync(K, durum));
+            var sonuc = await _servis.SayfalaAsync(K, durum, sirala, sayfa);
+            return View(new RandevuListeVM
+            {
+                Randevular = sonuc.Kayitlar,
+                Durum = durum,
+                Sirala = sirala,
+                Sayfa = sonuc.Sayfa,
+                ToplamSayfa = sonuc.ToplamSayfa,
+                ToplamRandevu = sonuc.ToplamKayit
+            });
         }
 
         public async Task<IActionResult> Detay(int id)
@@ -42,9 +50,12 @@ namespace VetKlinik.Controllers
             if (r is null) return NotFound();
 
             ViewData["Title"] = "Randevu #" + r.RandevuId;
-            ViewData["Yonetebilir"] = _servis.YonetebilirMi(r, K);
-            ViewData["Sahibi"] = _servis.SahibiMi(r, K) || K.AdminMi;
-            return View(r);
+            return View(new RandevuDetayVM
+            {
+                Randevu = r,
+                Yonetebilir = _servis.YonetebilirMi(r, K),
+                Sahibi = _servis.SahibiMi(r, K) || K.AdminMi
+            });
         }
 
         // ------------------ Randevu al ------------------
@@ -192,8 +203,7 @@ namespace VetKlinik.Controllers
             if (r is null || !_servis.YonetebilirMi(r, K)) return NotFound();
 
             ViewData["Title"] = "Muayene notu";
-            ViewData["Randevu"] = r;
-            return View(new RandevuTamamlaVM { MuayeneNotu = r.MuayeneNotu ?? "" });
+            return View(new RandevuTamamlaVM { MuayeneNotu = r.MuayeneNotu ?? "", Randevu = r });
         }
 
         [HttpPost]
@@ -216,7 +226,7 @@ namespace VetKlinik.Controllers
             }
 
             ViewData["Title"] = "Muayene notu";
-            ViewData["Randevu"] = r;
+            girdi.Randevu = r;
             return View(girdi);
         }
 
