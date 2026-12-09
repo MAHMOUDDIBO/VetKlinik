@@ -281,7 +281,9 @@ HTTP/1.1 400 Bad Request
 { "hata": "Ayşe Kaya 10:00–10:15 arasında başka bir randevuda." }
 ```
 
-> 📸 _Ekran görüntüsü: Postman / tarayıcıda bir API isteği ve cevabı buraya eklenecek._
+**`GET /api/veterinerler/uygun?hizmetId=1&tarih=2026-12-14`** — tarayıcıda JSON cevabı:
+
+![REST API uygun saatler](docs/api-uygun-saatler.png)
 
 ---
 
@@ -346,7 +348,29 @@ Aynı saate ikinci talep — çakışma nedeni açıklanır:
 
 ## 9. Ekran Görüntüleri
 
-> 📸 _Ana sayfa · Randevu Al (uygun saatler) · Hayvan detayı (aşı takvimi) · Hekim onay ekranı · Yönetim paneli ve rapor_
+### Ana sayfa
+
+![Ana sayfa](docs/ui-anasayfa.png)
+
+### Randevu al (uygun hekim ve saatler)
+
+![Randevu al](docs/ui-randevu-al.png)
+
+### Randevu detayı (Bekliyor)
+
+![Randevu detayı](docs/ui-randevu-detay.png)
+
+### Evcil hayvan detayı (aşı takvimi ve randevular)
+
+![Evcil hayvan detayı](docs/ui-hayvan-detay.png)
+
+### Hekim onay ekranı
+
+![Hekim onay ekranı](docs/ui-hekim-onay.png)
+
+### Yönetim paneli, ciro raporu ve LINQ istatistikleri
+
+![Yönetim paneli](docs/ui-admin-panel.png)
 
 ---
 
