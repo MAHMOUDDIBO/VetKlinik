@@ -11,6 +11,16 @@
     }
 </div>
 
+@* HAFTA 7 — SonBakilanHizmet cookie'sinden okunan son incelenen hizmet *@
+@if (Model.SonBakilan is not null)
+{
+    <p class="son-bakilan small text-muted mb-3">
+        👀 Son baktığınız hizmet:
+        <a asp-action="Detay" asp-route-id="@Model.SonBakilan.HizmetId" class="fw-semibold">@Model.SonBakilan.HizmetAdi</a>
+        (<fiyat deger="@Model.SonBakilan.Ucret" />)
+    </p>
+}
+
 @* HAFTA 9 — GET ile arama ve sıralama: seçim adres çubuğunda görünür ve F5 güvenlidir *@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <form asp-action="Index" method="get" class="d-flex gap-2">

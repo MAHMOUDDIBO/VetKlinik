@@ -30,5 +30,8 @@
 .slot-grup { display: flex; flex-wrap: wrap; gap: .4rem; }
 .slot-grup .btn-check + .btn { min-width: 4.5rem; }
 
+.fiyat { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.son-bakilan { background: var(--klinik-acik); border-left: 3px solid var(--klinik); padding: .45rem .75rem; border-radius: .25rem; }
+
 .field-validation-error, .validation-summary-errors { color: #dc3545; }
 .input-validation-error { border-color: #dc3545 !important; }

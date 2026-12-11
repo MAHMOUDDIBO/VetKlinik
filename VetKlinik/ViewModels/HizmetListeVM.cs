@@ -1,3 +1,5 @@
+using VetKlinik.Models;
+
 namespace VetKlinik.ViewModels;
 
 /// <summary>
@@ -10,6 +12,7 @@ public class HizmetListeVM
     public string? Ara { get; set; }
     public string? Sirala { get; set; }
     public int ToplamHizmet { get; set; }
+    public Hizmet? SonBakilan { get; set; }
 }
 
 public class HizmetSatiriVM

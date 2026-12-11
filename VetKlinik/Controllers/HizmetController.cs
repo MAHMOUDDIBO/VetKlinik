@@ -23,12 +23,19 @@ namespace VetKlinik.Controllers
         public async Task<IActionResult> Index(string? ara, string? sirala)
         {
             ViewData["Title"] = "Hizmetler";
+
+            // HAFTA 7 — cookie istemci verisidir; değere güvenmeden çeviriyoruz.
+            Hizmet? sonBakilan = null;
+            if (int.TryParse(Request.Cookies["SonBakilanHizmet"], out var sonId))
+                sonBakilan = await _servis.GetirAsync(sonId);
+
             var satirlar = await _servis.ListeleOzetAsync(ara, sirala);
             var vm = new HizmetListeVM
             {
                 Ara = ara,
                 Sirala = sirala,
                 ToplamHizmet = satirlar.Count,
+                SonBakilan = sonBakilan,
                 Hizmetler = satirlar.Select(s => new HizmetSatiriVM
                 {
                     HizmetId = s.HizmetId,
@@ -47,6 +54,14 @@ namespace VetKlinik.Controllers
         {
             var hizmet = await _servis.GetirAsync(id);
             if (hizmet is null) return NotFound();
+
+            // HAFTA 7 — cookie yazmak; tarayıcı onu sonraki isteklerde geri getirir.
+            Response.Cookies.Append("SonBakilanHizmet", hizmet.HizmetId.ToString(), new CookieOptions
+            {
+                Expires = DateTimeOffset.Now.AddDays(30),
+                HttpOnly = true,
+                SameSite = SameSiteMode.Lax
+            });
 
             ViewData["Title"] = hizmet.HizmetAdi;
             return View(hizmet);
