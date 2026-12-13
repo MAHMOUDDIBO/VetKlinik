@@ -34,6 +34,14 @@ namespace VetKlinik.Controllers
             return View();
         }
 
+        [Route("Home/DurumKodu/{kod:int}")]
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult DurumKodu(int kod)
+        {
+            ViewData["Title"] = kod == 404 ? "Sayfa bulunamadı" : $"Hata ({kod})";
+            return View("Bulunamadi", kod);
+        }
+
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {

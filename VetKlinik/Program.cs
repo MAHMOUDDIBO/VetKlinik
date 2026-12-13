@@ -125,6 +125,10 @@ if (!app.Environment.IsDevelopment())
 app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/mcp"),
     dal => dal.UseHttpsRedirection());
 
+// /api ve /mcp dışındaki sayfalarda 404 vb. durum kodları için özel görünüm (HTTP 404 kodu korunur)
+app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/api") && !ctx.Request.Path.StartsWithSegments("/mcp"),
+    dal => dal.UseStatusCodePagesWithReExecute("/Home/DurumKodu/{0}"));
+
 app.UseRouting();
 app.UseAuthentication();   // "kimsin?"   — mutlaka Authorization'dan ÖNCE
 app.UseAuthorization();    // "yetkin var mı?"
