@@ -49,18 +49,18 @@ namespace VetKlinik.Mcp
         // OKUYAN ARAÇLAR
         // ---------------------------------------------------------------
 
-        [McpServerTool(Name = "hizmetler")]
+        [McpServerTool(Name = "hizmetler", ReadOnly = true)]
         [Description("Klinikte verilen hizmetleri Id, süre (dakika) ve ücretleriyle listeler. " +
                      "Diğer araçlardaki hizmetId değerleri buradan alınır.")]
         public async Task<string> Hizmetler() =>
             Json((await _hizmetler.ListeleAsync()).Select(HizmetDto.Den));
 
-        [McpServerTool(Name = "hayvanlarim")]
+        [McpServerTool(Name = "hayvanlarim", ReadOnly = true)]
         [Description("Oturum sahibinin kayıtlı evcil hayvanlarını listeler.")]
         public async Task<string> Hayvanlarim() =>
             Json((await _hayvanlar.ListeleAsync(K)).Select(EvcilHayvanDto.Den));
 
-        [McpServerTool(Name = "uygun_saatler")]
+        [McpServerTool(Name = "uygun_saatler", ReadOnly = true)]
         [Description("Belirtilen gün ve hizmet için boş olan hekimleri ve başlangıç saatlerini listeler.")]
         public async Task<string> UygunSaatler(
             [Description("Hizmet Id'si (hizmetler aracından)")] int hizmetId,
@@ -81,7 +81,7 @@ namespace VetKlinik.Mcp
                 gun.ToString("yyyy-MM-dd"), hekimler.Select(UygunHekimDto.Den).ToList()));
         }
 
-        [McpServerTool(Name = "asi_takvimi")]
+        [McpServerTool(Name = "asi_takvimi", ReadOnly = true)]
         [Description("Evcil hayvanın geçmiş aşılarını ve yaklaşan (sonraki doz tarihi gelmemiş) aşılarını döner. " +
                      "Örn: \"Pamuk'un bir sonraki aşısı ne zaman?\"")]
         public async Task<string> AsiTakvimi(
@@ -101,7 +101,7 @@ namespace VetKlinik.Mcp
             return Json(sonuc);
         }
 
-        [McpServerTool(Name = "randevularim")]
+        [McpServerTool(Name = "randevularim", ReadOnly = true)]
         [Description("Oturum sahibinin randevularını (en yeni önce) durumlarıyla listeler.")]
         public async Task<string> Randevularim() =>
             Json((await _randevular.ListeleAsync(K)).Select(RandevuDto.Den));

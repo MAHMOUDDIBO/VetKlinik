@@ -1,0 +1,73 @@
+# =================================================================
+# HAFTA 13 — REST API ve MCP uçlarını Visual Studio'dan denemek
+# Önce uygulamayı çalıştırın (http profili → http://localhost:5080).
+# Her request'in üstündeki "Send request" bağlantısı ile test edilir.
+# =================================================================
+
+@adres = http://localhost:5080
+@anahtar = vk_BURAYA_PROFIL_SAYFASINDAN_URETILEN_ANAHTARI_YAZIN
+
+### Hizmetler listesi → 200
+GET {{adres}}/api/hizmetler
+
+### Tek hizmet → 200
+GET {{adres}}/api/hizmetler/1
+
+### Olmayan hizmet → 404
+GET {{adres}}/api/hizmetler/999
+
+### Tüm hekimler → 200
+GET {{adres}}/api/veterinerler
+
+### Belirli hizmeti verebilen hekimler (LINQ filtresi) → 200
+GET {{adres}}/api/veterinerler?hizmetId=1
+
+### Belirli günde uygun hekim ve saatler → 200
+GET {{adres}}/api/veterinerler/uygun?hizmetId=1&tarih=2026-12-21
+
+### Anahtarsız randevu oluşturma → 401 Unauthorized
+POST {{adres}}/api/randevular
+Content-Type: application/json
+
+{
+  "evcilHayvanId": 1,
+  "hizmetId": 1,
+  "veterinerId": 1,
+  "baslangic": "2026-12-21T10:00:00"
+}
+
+### Kişisel anahtarla hayvanlarım → 200
+GET {{adres}}/api/evcilhayvanlar
+Authorization: Bearer {{anahtar}}
+
+### Aşı geçmişi ve yaklaşan aşılar → 200
+GET {{adres}}/api/evcilhayvanlar/1/asilar
+Authorization: Bearer {{anahtar}}
+
+### Kişisel anahtarla randevu oluşturma → 201 Created (çakışma varsa 400)
+POST {{adres}}/api/randevular
+Content-Type: application/json
+Authorization: Bearer {{anahtar}}
+
+{
+  "evcilHayvanId": 1,
+  "hizmetId": 1,
+  "veterinerId": 1,
+  "baslangic": "2026-12-21T10:00:00"
+}
+
+### MCP: araçları listele (tools/list)
+POST {{adres}}/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+Authorization: Bearer {{anahtar}}
+
+{ "jsonrpc": "2.0", "id": 1, "method": "tools/list" }
+
+### MCP: Pamuk'un aşı takvimi
+POST {{adres}}/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+Authorization: Bearer {{anahtar}}
+
+{ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": "asi_takvimi", "arguments": { "hayvanAdi": "Pamuk" } } }
